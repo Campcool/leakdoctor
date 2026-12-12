@@ -351,6 +351,15 @@ try {
     await page.locator('#visitor-start').waitFor();
     assert.equal(await page.locator('#visitor-start a').count(),4);
     assert.equal(await page.locator('#services .svc-card').count(),6);
+    const homepageHeading=await page.locator('#hero h1').textContent();
+    assert.match(homepageHeading,/居家清潔、家電清洗水塔清洗也能到府/);
+    const leakEntry=page.locator('#hero .hero-leak-path a');
+    assert.equal(await leakEntry.getAttribute('href'),'/leak-repair.html');
+    assert((await leakEntry.boundingBox()).height>=44,'the direct leak link remains tappable');
+    const independentLeakPage=await page.request.get(new URL(await leakEntry.getAttribute('href'),page.url()).href);
+    assert(independentLeakPage.ok(),'the independent leak service remains reachable');
+    assert.deepEqual(await page.locator('#services .svc-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.service)),['homeclean','aircon','washer','water-tank','pipe-cleaning','leak-repair']);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'homepage must not create horizontal scrolling');
     const order=await page.evaluate(()=>['visitor-start','service-hub','home-real-cases'].map(id=>document.getElementById(id).offsetTop));
     assert.ok(order[0]<order[1]&&order[1]<order[2],'task and service choices precede repeated evidence');
     for(const card of await page.locator('#services .svc-card').all()){

@@ -161,7 +161,7 @@ function checkEntry(html){
     assert.match(html,new RegExp('aria-controls="'+route+'-overview"'));
     assert.match(html,new RegExp('id="'+route+'-overview"[^>]*role="tabpanel"'));
   }
-  for(const phrase of ['家的清潔','交給專業','把時間','留給生活'])assert.ok(html.includes('<span class="home-phrase">'+phrase+'</span>'));
+  for(const phrase of ['居家清潔、','家電清洗','水塔清洗','也能到府'])assert.ok(html.includes('<span class="home-phrase">'+phrase+'</span>'));
 }
 function checkCompactRow(html,item,quantity){
   const controls=html.split('<div class="price-item-controls">')[1]?.split('<div class="price-item-note">')[0];
@@ -186,7 +186,7 @@ test('mutation: burying modes behind the hero is rejected',()=>assert.throws(()=
 test('mutation: quantity outside the compact controls row is rejected',()=>{
   const item=services[0];assert.throws(()=>checkCompactRow(renderServiceRow(item,2).replace('class="qty-stepper"','class="detached-stepper"'),item,2));
 });
-test('mutation: splitting a protected heading phrase is rejected',()=>assert.throws(()=>checkEntry(homeHtml.replace('class="home-phrase">家的清潔','class="home-phrase">家的清</span><span>潔'))));
+test('mutation: splitting a protected heading phrase is rejected',()=>assert.throws(()=>checkEntry(homeHtml.replace('class="home-phrase">家電清洗','class="home-phrase">家電清</span><span>洗'))));
 test('six themes and adjacent surface contrast are explicit',()=>{
   for(const service of ['aircon','washer','homeclean','water-tank','pipe-cleaning','leak-repair'])assert.ok(homeCss.includes('[data-service="'+service+'"]{--service-accent:'));
   assert.match(homeCss,/\.price-item:nth-of-type\(even\)\{background:color-mix/);
