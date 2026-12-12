@@ -355,6 +355,7 @@ try {
     assert.match(homepageHeading,/居家清潔、家電清洗水塔清洗也能到府/);
     const leakEntry=page.locator('#hero .hero-leak-path a');
     assert.equal(await leakEntry.getAttribute('href'),'/leak-repair.html');
+    assert((await leakEntry.boundingBox()).height>=44,'the direct leak link remains tappable');
     const independentLeakPage=await page.request.get(new URL(await leakEntry.getAttribute('href'),page.url()).href);
     assert(independentLeakPage.ok(),'the independent leak service remains reachable');
     assert.deepEqual(await page.locator('#services .svc-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.service)),['homeclean','aircon','washer','water-tank','pipe-cleaning','leak-repair']);
