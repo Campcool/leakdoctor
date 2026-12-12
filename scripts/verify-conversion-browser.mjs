@@ -402,6 +402,27 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
   }
+  for (const width of [320, 390, 1280]) {
+    const ctx = await browser.newContext({viewport:{width,height:844}});
+    await ctx.route('https://lin.ee/**', r => r.fulfill({status:200,body:'LINE destination intercepted for test'}));
+    const page = await ctx.newPage();
+    for (const path of ['/washer.html','/articles/bathroom-leak-cost.html','/articles/old-apartment-leak.html','/articles/window-leak.html','/articles/hidden-pipe-leak.html']) {
+      await page.goto('http://127.0.0.1:4173' + path);
+      const cta=page.locator('.lead-entry-cta');
+      assert.equal(await cta.getAttribute('href'),'https://lin.ee/WVxmY65');
+      assert(await cta.isVisible(),path + ': main LINE link is visible');
+      const box=await cta.boundingBox();
+      assert(box.height>=44,path + ': touch target smaller than 44px');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,path + ': layout overflow');
+      assert.match(await page.locator('.lead-entry').innerText(),path==='/washer.html'?/不等於已預約/:/到場費與檢測費會在安排前說明/);
+      if(width===390){
+        const [popup]=await Promise.all([page.waitForEvent('popup'),cta.click()]);
+        await popup.waitForURL('https://lin.ee/WVxmY65');
+        await popup.close();
+      }
+    }
+    await ctx.close();
+  }
   console.log(
     "PASS: 320/375/768/1440, six service journeys, P02 two-column selection, keyboard/current service, real pending/failure/retry/saved states, reduced motion, unchanged pricing and analytics/storage privacy.",
   );

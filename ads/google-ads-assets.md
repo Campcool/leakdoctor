@@ -1,10 +1,12 @@
 # Google Ads Assets｜灰汰郎
 
+> 素材是草稿，不代表已投放。下一次測試先限已確認可服務區與一項高意圖服務。冷氣症狀研究、窗型案與多服務組合不要混入首輪名單。LINE 點擊／填單是過程，不是付費完工。
+
 ## Sitelinks
 
 | Sitelink | URL | Description line 1 | Description line 2 |
 |---|---|---|---|
-| 冷氣清洗價格 | `https://leakdoctor.tw/aircon.html` | 分離式1499元起 | 先看機型與台數 |
+| 冷氣清洗價格 | `https://leakdoctor.tw/aircon.html` | 分離式1599元／台 | 先看機型與台數 |
 | 洗衣機清洗 | `https://leakdoctor.tw/washer.html` | 直立式/滾筒式 | 傳品牌型號估價 |
 | 居家清潔估價 | `https://leakdoctor.tw/homeclean.html` | 定期/大掃除/退租 | 廚房浴室重點處理 |
 | 水塔清洗 | `https://leakdoctor.tw/water-tank.html` | 先看容量顆數 | 停水條件先確認 |
