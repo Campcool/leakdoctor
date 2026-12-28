@@ -459,7 +459,12 @@ try {
     ]);
     const price=page.locator('#aircon-pricing');
     assert(await price.isVisible());
+    // The shared price table intentionally collapses rows after four.
+    const expand=price.locator('.price-expand-btn');
+    await expand.waitFor({state:'visible'});
+    await expand.click();
     assert.match(await price.innerText(),/室外機清洗（加購）/);
+    assert.match(await price.locator('tr.is-price-extra').innerText(),/\$500 \/ 台/);
     assert.match(await price.innerText(),/1,599/);
     assert.match(await page.locator('h1').innerText(),/冷氣清洗費用/);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`aircon service: ${width}px layout overflow`);
