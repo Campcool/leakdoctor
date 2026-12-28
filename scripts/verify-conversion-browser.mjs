@@ -432,6 +432,53 @@ try {
     }
     await ctx.close();
   }
+  // GSC query-intent regression: actual cost article -> service price anchor.
+  // All third-party HTTPS traffic is intercepted; never submit a production lead.
+  for (const width of [320, 390, 1280]) {
+    const ctx = await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'});
+    await ctx.route('https://**/*', r => r.fulfill({status:200,body:''}));
+    const page = await ctx.newPage();
+    const response = await page.goto('http://127.0.0.1:4173/articles/aircon-cleaning-cost.html');
+    assert.equal(response.status(),200);
+    assert.match(await page.locator('h1').innerText(),/洗冷氣多少錢/);
+    const table=page.locator('.cost-table');
+    assert(await table.isVisible());
+    assert.match(await table.innerText(),/1,599/);
+    assert.match(await table.innerText(),/2,799/);
+    assert.match(await table.innerText(),/2,500/);
+    assert.match(await table.innerText(),/500/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`cost article: ${width}px layout overflow`);
+    await table.scrollIntoViewIfNeeded();
+    await page.screenshot({path:`${evidence}/aircon-cost-article-${width}.png`});
+    const link=page.locator('.quick-answer a[href="/aircon.html#aircon-pricing"]');
+    assert(await link.isVisible());
+    assert((await link.boundingBox()).height>=44,'cost article price link touch target');
+    await Promise.all([
+      page.waitForURL('**/aircon.html#aircon-pricing'),
+      link.click()
+    ]);
+    const price=page.locator('#aircon-pricing');
+    assert(await price.isVisible());
+    // The shared price table intentionally collapses rows after four on <=720px only.
+    const expand=price.locator('.price-expand-btn');
+    await expand.waitFor({state:'attached'});
+    if(width<=720){
+      assert(await expand.isVisible());
+      await expand.click();
+    } else {
+      assert.equal(await expand.isVisible(),false);
+    }
+    assert(await price.locator('tr.is-price-extra').isVisible(),'add-on price must be visible');
+    assert.match(await price.innerText(),/室外機清洗（加購）/);
+    assert.match(await price.locator('tr.is-price-extra').innerText(),/\$500 \/ 台/);
+    assert.match(await price.innerText(),/1,599/);
+    assert.match(await page.locator('h1').innerText(),/冷氣清洗費用/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`aircon service: ${width}px layout overflow`);
+    await price.scrollIntoViewIfNeeded();
+    await page.screenshot({path:`${evidence}/aircon-service-price-${width}.png`});
+    await ctx.close();
+  }
+  console.log('PASS: aircon cost article and actual service price link, 320/390/1280, no horizontal overflow.');
   console.log(
     "PASS: 320/375/768/1440, six service journeys, P02 two-column selection, keyboard/current service, real pending/failure/retry/saved states, reduced motion, unchanged pricing and analytics/storage privacy.",
   );
