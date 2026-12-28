@@ -459,10 +459,16 @@ try {
     ]);
     const price=page.locator('#aircon-pricing');
     assert(await price.isVisible());
-    // The shared price table intentionally collapses rows after four.
+    // The shared price table intentionally collapses rows after four on <=720px only.
     const expand=price.locator('.price-expand-btn');
-    await expand.waitFor({state:'visible'});
-    await expand.click();
+    await expand.waitFor({state:'attached'});
+    if(width<=720){
+      assert(await expand.isVisible());
+      await expand.click();
+    } else {
+      assert.equal(await expand.isVisible(),false);
+    }
+    assert(await price.locator('tr.is-price-extra').isVisible(),'add-on price must be visible');
     assert.match(await price.innerText(),/室外機清洗（加購）/);
     assert.match(await price.locator('tr.is-price-extra').innerText(),/\$500 \/ 台/);
     assert.match(await price.innerText(),/1,599/);
